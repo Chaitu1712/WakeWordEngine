@@ -3,7 +3,7 @@ import subprocess
 import glob
 
 WAKE_WORD = "Hey Iris"
-VOICES_DIR = "./piper_voices"
+VOICES_DIR = "./piper_voice"
 OUTPUT_DIR = "./data/raw_positives"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -26,7 +26,7 @@ print(f"Found {len(voice_models)} voices. Starting generation...")
 
 for model_path in voice_models:
     model_name = os.path.basename(model_path).replace('.onnx', '')
-    
+    print("Using voice model:", model_name)
     for phrase in phrases:
         for variation in range(3):
             output_filename = os.path.join(OUTPUT_DIR, f"tts_{model_name}_{counter}.wav")
