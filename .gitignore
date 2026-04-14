@@ -1,4 +1,8 @@
-linux_env/
+linux_env_py3.14/
+linux_env_py3.11/
 piper_voice/
 data/
-test.py
+*.npy
+.python-version
+*.keras
+*.png

@@ -7,7 +7,7 @@ WAKE_WORD = "Hey Iris" #<-- Change to desired Wake Word
 VOICES_DIR = "./piper_voice"
 OUTPUT_DIR_POSITIVES = "./data/raw_positives"
 OUTPUT_DIR_NEGATIVES = "./data/raw_negatives"
-
+OUTPUT_DIR_HARD_NEGATIVES = "./data/raw_hard_negatives"
 
 voice_models = glob.glob(f"{VOICES_DIR}/*.onnx")
 print(f"Found {len(voice_models)} voices. Starting generation...")
@@ -99,12 +99,49 @@ def generate_negatives():
 
     print(f"DONE! Generated {counter - 1} negative samples in {OUTPUT_DIR_NEGATIVES}")
 
+def generate_hard_negatives():
+
+    os.makedirs(OUTPUT_DIR_HARD_NEGATIVES, exist_ok=True)
+    phrases = [
+    "Get coffee.",
+    "Get me coffee.",
+    "Get out of here.",
+    "Get uhhhhh.",
+    "Hey Cyrus.",
+    "Play music.",
+    "Slay music.",
+    "Play Iris.",
+    "Slay music."
+    ] #<-- Change to negative phrases discovered after model has been trained.
+    
+    counter = 1
+
+    for model_path in voice_models:
+        model_name = os.path.basename(model_path).replace('.onnx', '')
+        print("Using voice model:", model_name)
+        for phrase in phrases:
+            for variation in range(2):
+                output_filename = os.path.join(OUTPUT_DIR_HARD_NEGATIVES, f"tts_{model_name}_{counter}.wav")
+            
+                command = f'echo "{phrase}" | piper --model {model_path} --output_file {output_filename}'
+            
+                subprocess.run(command, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            
+                if counter % 50 == 0:
+                    print(f"Generated {counter} samples so far...")
+                
+                counter += 1
+
+    print(f"DONE! Generated {counter - 1} negative samples in {OUTPUT_DIR_NEGATIVES}")
+    
+
 if __name__ == "__main__":
     while True:
         print("Menu")
         print("1. Generate Positives")
         print("2. Generate Negatives")
-        print("3. Exit")
+        print("3. Generate Hard Negatives")
+        print("4. Exit")
         choice = input("Enter your choice : ")
         if choice == '1':
             shutil.rmtree(OUTPUT_DIR_POSITIVES) if os.path.exists(OUTPUT_DIR_POSITIVES) else None
@@ -113,6 +150,9 @@ if __name__ == "__main__":
             shutil.rmtree(OUTPUT_DIR_NEGATIVES) if os.path.exists(OUTPUT_DIR_NEGATIVES) else None
             generate_negatives()
         elif choice == '3':
+            shutil.rmtree(OUTPUT_DIR_HARD_NEGATIVES) if os.path.exists(OUTPUT_DIR_HARD_NEGATIVES) else None
+            generate_hard_negatives()
+        elif choice == '4':
             print("Exiting...")
             break
         else:

@@ -111,5 +111,3 @@ if __name__ == '__main__':
 
     with Pool() as p:
         list(tqdm(p.imap(process_negative, neg_files), total=len(neg_files), desc="Negatives"))
-
-    print("DAY 2 COMPLETE!")
