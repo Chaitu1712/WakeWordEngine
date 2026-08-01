@@ -43,7 +43,7 @@ hey_iris_wakeword/
 
 **1. Install Python Dependencies**
 ```bash
-pip install -r requiremetns.txt
+pip install -r requirements.txt
 ```
 
 **2. Note on PyAudio**
@@ -94,7 +94,7 @@ Neural Networks often trigger on phrases with similar acoustic prosody/rhythm (e
 To eliminate these without reprocessing the 100,000+ file dataset:
 1. Record or generate synthetic versions of the confusing phrases.
 2. Place them into `data/hard_negatives/`.
-3. Run `python day4_train.py` to retrain the brain.
+3. Run `python training.py` to retrain the brain.
 4. *(Optional):* Increase the `TRIGGER_THRESHOLD` inside `run_engine.py` from `0.85` to `0.98`.
 
 ---
