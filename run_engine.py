@@ -48,7 +48,7 @@ stream = p.open(format=pyaudio.paInt16,
 audio_buffer = np.zeros(BUFFER_SAMPLES, dtype=np.float32)
 
 consecutive_triggers = 0
-TRIGGER_THRESHOLD = 0.95
+TRIGGER_THRESHOLD = 0.98
 REQUIRED_CONSECUTIVE = 2
 
 print("=================================================")
