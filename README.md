@@ -43,7 +43,7 @@ hey_iris_wakeword/
 
 **1. Install Python Dependencies**
 ```bash
-pip install -r requiremetns.txt
+pip install -r requirements.txt
 ```
 
 **2. Note on PyAudio**
