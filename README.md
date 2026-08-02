@@ -2,7 +2,7 @@
 
 An end-to-end, locally trained Machine Learning pipeline for building a lightweight Keyword Spotting (KWS) / Wake Word engine from scratch. 
 
-This project uses **Piper TTS** for offline synthetic data generation, standardizes and augments audio with custom DSP math, trains a **Convolutional Neural Network (CNN)** using TensorFlow, and deploys it using a real-time sliding-window inference script via PyAudio.
+This project uses **Piper TTS** for offline synthetic data generation, standardizes and augments audio with custom DSP math, trains a **Convolutional Neural Network (CNN)** using TensorFlow, and deploys it using a highly optimized, real-time TensorFlow Lite inference script.
 
 ---
 
@@ -10,9 +10,10 @@ This project uses **Piper TTS** for offline synthetic data generation, standardi
 * **100% Offline Data Generation:** Uses Piper TTS to generate thousands of diverse positive samples without API limits.
 * **Custom Data Augmentation:** Built-in numpy math to mix environmental noise and handle time-shifting without relying on heavy C-compiled libraries (Bypasses AVX instruction errors).
 * **High-Speed Processing:** Utilizes Python `multiprocessing` and `soundfile` to chew through 100,000+ negative audio files in minutes.
-* **GPU-Accelerated Training:** Optimized for NVIDIA GPUs (e.g., RTX 5050) to train the neural network in under 5 minutes.
-* **Real-Time Sliding Window:** Live microphone inference with "debouncing" logic and model warm-up to prevent cold-start latency.
-* **Hard Negative Mining pipeline:** Easily inject tricky phrases (like "Get Coffee") directly into the dataset to eliminate false positives without rebuilding the whole dataset.
+* **GPU-Accelerated Training:** Optimized for NVIDIA GPUs to train the neural network rapidly.
+* **TFLite Quantization:** Converts the model to an ultra-lightweight 8-bit `.tflite` format, bypassing GPU overhead and running on <1% CPU with zero cold-start latency.
+* **Real-Time Sliding Window:** Live microphone inference with "debouncing" logic to prevent false triggers.
+* **Hard Negative Mining pipeline:** Easily inject tricky phrases directly into the dataset to eliminate false positives without rebuilding the whole dataset.
 
 ---
 
@@ -25,16 +26,19 @@ hey_iris_wakeword/
 │   ├── noise/                 # Background noise (typing, TV, fans)
 │   ├── processed_positives/   # Augmented & 1-second padded positives
 │   ├── processed_negatives/   # 1-second padded negatives
-│   └── raw_hard_negatives/    # Tricky phrases (e.g., "Get Coffee")
+│   └── hard_negatives/        # Tricky phrases (e.g., false positives)
 ├── piper_voices/              # Downloaded Piper .onnx TTS models
 ├── generate_tts.py            # Day 1: Piper TTS generation
 ├── data_augmentation.py       # Day 2: Audio standardizing & noise mixing
 ├── feature_extract.py         # Day 3: MFCC 2D matrix extraction
 ├── training.py                # Day 4: TensorFlow CNN training
-├── run_engine.py              # The Live Microphone Inference script
-├── hey_iris_model.keras       # The trained Neural Network
-├── requirements.txt           # Python Requirements
-└── README.md                  
+├── inject_negatives.py        # Day 5: Hard Negative Mining tool
+├── export_tflite.py           # Day 6: TFLite Quantization script
+├── run_tflite_engine.py       # The optimized Live Microphone Inference script
+├── hey_iris_model.keras       # The trained Neural Network (Standard)
+├── hey_iris.tflite            # The optimized Neural Network (Quantized)
+├── requirements.txt           # Python library requirements file
+└── README.md                  # This file
 ```
 
 ---
@@ -74,28 +78,34 @@ Builds and trains a Convolutional Neural Network (CNN) on the extracted MFCCs.
 * Run: `python training.py`
 * *Output:* Saves `hey_iris_model.keras` and a `confusion_matrix.png` to evaluate accuracy.
 
+### Step 5: Model Optimization (`export_tflite.py`)
+Converts the standard Keras model into an 8-bit quantized TensorFlow Lite model, dramatically reducing file size and computational overhead for real-time inference.
+* Run: `python export_tflite.py`
+* *Output:* Generates `hey_iris.tflite`.
+
 ---
 
 ## 🎙️ Running the Live Engine
 
-Once the model is trained, start the real-time listening script. It captures audio in 0.25s chunks, feeding a 1-second sliding window into the CNN.
+Once the `.tflite` model is generated, start the real-time listening script. It captures audio in 0.25s chunks, feeding a 1-second sliding window into the TFLite interpreter. 
 
 ```bash
-python run_engine.py
+python run_tflite_engine.py
 ```
-*Note: The script includes a "Warm-up" prediction on startup to allocate GPU VRAM, ensuring instant response times when the microphone starts listening.*
+Because it uses the TFLite framework, this script bypasses the GPU and runs efficiently on the CPU with zero cold-start latency. It will print a notification to the console whenever the wake word is detected.
 
 ---
 
 ## 🔨 Hard Negative Mining (Fixing False Positives)
 
-Neural Networks often trigger on phrases with similar acoustic prosody/rhythm (e.g., confusing "Hey Iris" with "Get Coffee" or "Get Uhhh"). 
+Neural Networks often trigger on phrases with similar acoustic prosody/rhythm. To eliminate these without reprocessing the 100,000+ file dataset:
 
-To eliminate these without reprocessing the 100,000+ file dataset:
 1. Record or generate synthetic versions of the confusing phrases.
 2. Place them into `data/hard_negatives/`.
-3. Run `python training.py` to retrain the brain.
-4. *(Optional):* Increase the `TRIGGER_THRESHOLD` inside `run_engine.py` from `0.85` to `0.98`.
+3. Run `python inject_negatives.py` to append them to your `.npy` arrays as `0`s (Negatives).
+4. Run `python training.py` to retrain the model.
+5. Run `python export_tflite.py` to update the optimized engine.
+6. *(Optional):* Increase the `TRIGGER_THRESHOLD` inside `run_tflite_engine.py` from `0.85` to `0.97`.
 
 ---
 *Built with Python, TensorFlow, and Librosa.*

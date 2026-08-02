@@ -49,7 +49,7 @@ model.summary()
 checkpoint_cb = callbacks.ModelCheckpoint("hey_iris_model.keras", save_best_only=True)
 early_stopping_cb = callbacks.EarlyStopping(patience=5, restore_best_weights=True, monitor='val_loss')
 
-print("\nStarting Training on the RTX 5050...")
+print("\nStarting Training...")
 history = model.fit(
     X_train, y_train,
     epochs=30,
