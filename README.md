@@ -28,12 +28,12 @@ hey_iris_wakeword/
 │   ├── processed_negatives/   # 1-second padded negatives
 │   └── hard_negatives/        # Tricky phrases (e.g., false positives)
 ├── piper_voices/              # Downloaded Piper .onnx TTS models
-├── generate_tts.py            # Day 1: Piper TTS generation
-├── data_augmentation.py       # Day 2: Audio standardizing & noise mixing
-├── feature_extract.py         # Day 3: MFCC 2D matrix extraction
-├── training.py                # Day 4: TensorFlow CNN training
-├── inject_negatives.py        # Day 5: Hard Negative Mining tool
-├── export_tflite.py           # Day 6: TFLite Quantization script
+├── generate_tts.py            # Piper TTS generation
+├── data_augmentation.py       # Audio standardizing & noise mixing
+├── feature_extract.py         # MFCC 2D matrix extraction
+├── training.py                # TensorFlow CNN training
+├── inject_negatives.py        # Hard Negative Mining tool
+├── export_tflite.py           # TFLite Quantization script
 ├── run_tflite_engine.py       # The optimized Live Microphone Inference script
 ├── hey_iris_model.keras       # The trained Neural Network (Standard)
 ├── hey_iris.tflite            # The optimized Neural Network (Quantized)
